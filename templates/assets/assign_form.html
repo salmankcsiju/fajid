@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Assign Asset: {{ asset.asset_code }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card card-custom border-primary">
+        <div class="card-header bg-primary text-white">
+          <span class="fs-5 font-weight-bold"><i class="bi bi-person-check-fill me-2"></i> Assign Asset to Employee</span>
+        </div>
+        <div class="card-body p-4">
+          <div class="alert alert-light border mb-4">
+            <h5 class="fw-bold mb-1">{{ asset.asset_name }}</h5>
+            <p class="text-muted small mb-0">Code: <code>{{ asset.asset_code }}</code> • Category: {{ asset.category.name }}</p>
+          </div>
+
+          <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label for="{{ form.employee.id_for_label }}" class="form-label font-weight-bold">Select Employee <span class="text-danger">*</span></label>
+              {{ form.employee }}
+              {% if form.employee.errors %}<div class="text-danger small">{{ form.employee.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.expected_return_date.id_for_label }}" class="form-label font-weight-bold">Expected Return Date</label>
+              {{ form.expected_return_date }}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.condition_at_assignment.id_for_label }}" class="form-label font-weight-bold">Condition At Assignment</label>
+              {{ form.condition_at_assignment }}
+            </div>
+
+            <div class="mb-4">
+              <label for="{{ form.assignment_notes.id_for_label }}" class="form-label font-weight-bold">Assignment Remarks / Notes</label>
+              {{ form.assignment_notes }}
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{% url 'assets:detail' asset.pk %}" class="btn btn-light">Cancel</a>
+              <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-circle me-1"></i> Confirm Assignment</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

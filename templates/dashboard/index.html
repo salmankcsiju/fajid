@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Employee List{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Top Action Header -->
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div class="page-header mb-0">
+      <h3 class="page-title"><i class="bi bi-people-fill me-2 text-primary"></i> Employee Directory</h3>
+      <p class="page-subtitle">Overview of registered employees, designations, sites, and assigned items.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'employees:add' %}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus-fill me-1"></i> Add Employee</a>
+      <a href="{% url 'assets:add' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> Add Asset</a>
+    </div>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="card mb-4 border-0 shadow-sm">
+    <div class="card-body bg-white p-3 rounded">
+      <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-4">
+          <div class="input-group">
+            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" class="form-control border-start-0 bg-light" placeholder="Search employee name, ID, phone..." value="{{ query }}">
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <select name="designation" class="form-select bg-light">
+            <option value="">All Designations</option>
+            {% for des in designations %}
+            <option value="{{ des.id }}" {% if designation_id == des.id|stringformat:"s" %}selected{% endif %}>{{ des.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <select name="site" class="form-select bg-light">
+            <option value="">All Sites</option>
+            {% for st in sites %}
+            <option value="{{ st.id }}" {% if site_id == st.id|stringformat:"s" %}selected{% endif %}>{{ st.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> Filter</button>
+          <a href="{% url 'dashboard:index' %}" class="btn btn-outline-secondary" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Employees Table -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      {% if page_obj %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="bg-light text-secondary">
+            <tr>
+              <th style="width: 60px;" class="ps-4">Photo</th>
+              <th>Emp ID</th>
+              <th>Full Name</th>
+              <th>Designation</th>
+              <th>Site Location</th>
+              <th>Phone</th>
+              <th>Assigned Items</th>
+              <th class="text-end pe-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for emp in page_obj %}
+            <tr>
+              <td class="ps-4">
+                <img src="{{ emp.get_profile_photo_url }}" class="rounded-circle border" width="40" height="40" style="object-fit: cover;" alt="Avatar">
+              </td>
+              <td><code>{{ emp.employee_id }}</code></td>
+              <td>
+                <a href="{% url 'employees:detail' emp.pk %}" class="fw-bold text-primary text-decoration-none">{{ emp.full_name }}</a>
+              </td>
+              <td>{{ emp.designation.name|default:"-" }}</td>
+              <td>{{ emp.site.name|default:"-" }}</td>
+              <td>{{ emp.phone_number|default:"-" }}</td>
+              <td>
+                <span class="badge bg-primary rounded-pill px-3">{{ emp.active_assets }}</span>
+              </td>
+              <td class="text-end pe-4">
+                <div class="btn-group btn-group-sm">
+                  <a href="{% url 'employees:detail' emp.pk %}" class="btn btn-outline-primary" title="View Profile"><i class="bi bi-eye"></i> View</a>
+                  <a href="{% url 'employees:edit' emp.pk %}" class="btn btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                  <a href="{% url 'employees:delete' emp.pk %}" class="btn btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% include 'partials/_pagination.html' %}
+
+      {% else %}
+      <div class="p-5 text-center text-muted">
+        <i class="bi bi-people fs-1 d-block mb-2 text-primary opacity-50"></i>
+        <h5>No Employees Registered</h5>
+        <p class="small text-muted">Click the button below to register an employee.</p>
+        <a href="{% url 'employees:add' %}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i> Add Employee</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

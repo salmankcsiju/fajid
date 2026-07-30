@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Delete Asset{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card card-custom border-danger">
+        <div class="card-header bg-danger text-white">
+          <span class="fs-5 font-weight-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Asset Deletion</span>
+        </div>
+        <div class="card-body p-4 text-center">
+          <h4 class="fw-bold mb-1">{{ asset.asset_name }}</h4>
+          <p class="text-muted">Code: <code>{{ asset.asset_code }}</code> • Status: {{ asset.current_status }}</p>
+
+          <div class="alert alert-warning text-start mb-4">
+            <i class="bi bi-info-circle-fill me-1"></i>
+            <strong>Warning:</strong> Deleting this asset will mark it as soft-deleted in inventory. Previous assignment logs will be preserved.
+          </div>
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="d-flex justify-content-center gap-3">
+              <a href="{% url 'assets:detail' asset.pk %}" class="btn btn-light px-4">Cancel</a>
+              <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash me-1"></i> Yes, Delete Asset</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

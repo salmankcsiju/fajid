@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Application Information{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h3 class="fw-bold text-dark mb-1"><i class="bi bi-info-circle-fill text-primary me-2"></i> Application & PWA Information</h3>
+      <p class="text-muted small mb-0">System specifications, version history, release notes, and service worker diagnosis.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Version & System Info -->
+    <div class="col-md-6">
+      <div class="card card-custom h-100">
+        <div class="card-header"><i class="bi bi-cpu me-2 text-primary"></i> Application Metadata</div>
+        <div class="card-body">
+          <table class="table table-borderless">
+            <tbody>
+              <tr>
+                <td class="text-muted font-weight-bold" style="width: 40%;">Application Name:</td>
+                <td class="fw-bold text-dark">{{ FAJID_APP_NAME }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted font-weight-bold">Current Version:</td>
+                <td><span class="badge bg-primary fs-6">v{{ FAJID_VERSION }}</span></td>
+              </tr>
+              <tr>
+                <td class="text-muted font-weight-bold">Release Name:</td>
+                <td>{{ FAJID_RELEASE_NAME }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted font-weight-bold">Released Date:</td>
+                <td>{{ current_version.released_at|date:"F d, Y H:i"|default:"Initial" }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted font-weight-bold">Network Connection:</td>
+                <td><span class="badge bg-success pwa-online-status-badge">Online</span></td>
+              </tr>
+              <tr>
+                <td class="text-muted font-weight-bold">User Agent:</td>
+                <td class="extra-small text-muted">{{ user_agent }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PWA Diagnostics Card -->
+    <div class="col-md-6">
+      <div class="card card-custom h-100">
+        <div class="card-header"><i class="bi bi-phone me-2 text-success"></i> Progressive Web App (PWA) Status</div>
+        <div class="card-body">
+          <div class="alert alert-light border mb-3">
+            <h6 class="fw-bold mb-1"><i class="bi bi-check-circle-fill text-success me-1"></i> PWA Support Active</h6>
+            <p class="small text-muted mb-0">Fajid is fully configured as an installable standalone progressive web application with background cache management.</p>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="button" class="btn btn-outline-primary pwa-install-btn" onclick="promptPwaInstall()">
+              <i class="bi bi-download me-1"></i> Trigger PWA Installation Prompt
+            </button>
+
+            <button type="button" class="btn btn-outline-secondary" onclick="triggerPwaUpdate()">
+              <i class="bi bi-arrow-repeat me-1"></i> Check For Service Worker Updates
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Version Release Notes -->
+    <div class="col-12">
+      <div class="card card-custom">
+        <div class="card-header"><i class="bi bi-journal-check me-2 text-primary"></i> Version Changelog & Release Notes</div>
+        <div class="card-body p-0">
+          {% if versions %}
+          <div class="list-group list-group-flush">
+            {% for v in versions %}
+            <div class="list-group-item p-4">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div>
+                  <span class="fs-5 fw-bold text-dark">v{{ v.version }} - {{ v.release_name }}</span>
+                  {% if v.is_current %}<span class="badge bg-success ms-2">Current Active Release</span>{% endif %}
+                </div>
+                <span class="text-muted small">{{ v.released_at|date:"Y-m-d" }}</span>
+              </div>
+              <div class="text-muted small">{{ v.release_notes|default:"Initial version release with full employee asset tracking."|linebreaksbr }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="p-4 text-center text-muted">No version history records found.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

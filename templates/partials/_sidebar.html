@@ -1,0 +1,55 @@
+{% load static %}
+<aside id="sidebar">
+  <div class="sidebar-brand">
+    <img src="{% static 'images/logo.svg' %}" alt="Fajid Logo">
+    <span class="brand-title">{{ FAJID_APP_NAME }}</span>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="nav-category">Main Menu</div>
+    <a href="{% url 'dashboard:index' %}" class="nav-link {% if request.resolver_match.view_name == 'dashboard:index' %}active{% endif %}">
+      <i class="bi bi-grid-1x2-fill"></i>
+      <span class="sidebar-text">Dashboard</span>
+    </a>
+
+    <a href="{% url 'employees:list' %}" class="nav-link {% if '/employees/' in request.path %}active{% endif %}">
+      <i class="bi bi-people-fill"></i>
+      <span class="sidebar-text">Employees</span>
+    </a>
+
+    <a href="{% url 'assets:list' %}" class="nav-link {% if '/assets/' in request.path %}active{% endif %}">
+      <i class="bi bi-box-seam-fill"></i>
+      <span class="sidebar-text">Assets / Items</span>
+    </a>
+
+    <div class="nav-category">Master Data</div>
+    <a href="{% url 'employees:designations_list' %}" class="nav-link {% if 'designations' in request.path %}active{% endif %}">
+      <i class="bi bi-person-badge-fill"></i>
+      <span class="sidebar-text">Designations</span>
+    </a>
+
+    <a href="{% url 'employees:sites_list' %}" class="nav-link {% if 'sites' in request.path %}active{% endif %}">
+      <i class="bi bi-geo-alt-fill"></i>
+      <span class="sidebar-text">Workplace Sites</span>
+    </a>
+
+    <a href="{% url 'assets:categories_list' %}" class="nav-link {% if 'asset-categories' in request.path %}active{% endif %}">
+      <i class="bi bi-tags-fill"></i>
+      <span class="sidebar-text">Asset Categories</span>
+    </a>
+
+    <a href="{% url 'accounts:logout' %}" class="nav-link text-danger mt-4">
+      <i class="bi bi-box-arrow-right"></i>
+      <span class="sidebar-text">Logout</span>
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="d-flex align-items-center justify-content-between">
+      <div>
+        <i class="bi bi-shield-check text-success me-1"></i> Admin Panel
+      </div>
+      <span class="badge bg-primary">v{{ FAJID_VERSION }}</span>
+    </div>
+  </div>
+</aside>

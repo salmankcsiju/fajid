@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Employee Profile: {{ employee.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Profile Header Card -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4 bg-white rounded">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div class="d-flex align-items-center">
+          <img src="{{ employee.get_profile_photo_url }}" class="rounded-circle border me-3" width="84" height="84" style="object-fit: cover;" alt="Avatar">
+          <div>
+            <h3 class="fw-bold mb-1 text-dark">{{ employee.full_name }}</h3>
+            <div class="text-muted mb-1">
+              <code>{{ employee.employee_id }}</code> • Phone: <strong>{{ employee.phone_number|default:"Not Provided" }}</strong>
+            </div>
+            <div>
+              <span class="badge bg-primary rounded-pill"><i class="bi bi-box-seam me-1"></i> {{ current_assignments.count }} Assigned Items</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'assets:list' %}?status=Available" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i> Assign New Asset</a>
+          <a href="{% url 'employees:edit' employee.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil me-1"></i> Edit Employee</a>
+          <a href="{% url 'employees:delete' employee.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i> Delete</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Currently Assigned Assets -->
+    <div class="col-md-8">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <span class="fw-bold text-primary"><i class="bi bi-box-seam me-2"></i> Currently Assigned Assets</span>
+          <span class="badge bg-primary">{{ current_assignments.count }}</span>
+        </div>
+        <div class="card-body p-0">
+          {% if current_assignments %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="bg-light text-secondary">
+                <tr>
+                  <th>Asset Code</th>
+                  <th>Asset Name</th>
+                  <th>Assigned Date</th>
+                  <th>Condition</th>
+                  <th class="text-end pe-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for assign in current_assignments %}
+                <tr>
+                  <td><a href="{% url 'assets:detail' assign.asset.pk %}" class="fw-bold text-primary text-decoration-none">{{ assign.asset.asset_code }}</a></td>
+                  <td>{{ assign.asset.asset_name }}</td>
+                  <td>{{ assign.assigned_date|date:"Y-m-d" }}</td>
+                  <td><span class="badge bg-secondary">{{ assign.condition_at_assignment }}</span></td>
+                  <td class="text-end pe-3">
+                    <div class="btn-group btn-group-sm">
+                      <a href="{% url 'assets:return' assign.asset.pk %}" class="btn btn-outline-warning" title="Return Asset"><i class="bi bi-arrow-return-left me-1"></i> Return</a>
+                      <a href="{% url 'assets:transfer' assign.asset.pk %}" class="btn btn-outline-info" title="Transfer Asset"><i class="bi bi-arrow-left-right me-1"></i> Transfer</a>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="p-4 text-center text-muted small">No assets currently assigned to this employee.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Previous Assignment History -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 border-bottom"><i class="bi bi-clock-history me-2 text-secondary"></i> Past Assignment History</div>
+        <div class="card-body p-0">
+          {% if past_assignments %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="bg-light text-secondary">
+                <tr>
+                  <th>Asset</th>
+                  <th>Assigned</th>
+                  <th>Returned</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for assign in past_assignments %}
+                <tr>
+                  <td><a href="{% url 'assets:detail' assign.asset.pk %}" class="fw-bold text-decoration-none text-dark">{{ assign.asset.asset_name }} ({{ assign.asset.asset_code }})</a></td>
+                  <td>{{ assign.assigned_date|date:"Y-m-d" }}</td>
+                  <td>{{ assign.returned_date|date:"Y-m-d"|default:"-" }}</td>
+                  <td><span class="badge bg-secondary">{{ assign.assignment_status }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="p-4 text-center text-muted small">No previous assignment records found.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Sidebar Card -->
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 border-bottom"><i class="bi bi-telephone me-2 text-primary"></i> Employee Details</div>
+        <div class="card-body p-4">
+          <div class="mb-3">
+            <label class="text-muted extra-small d-block">FULL NAME</label>
+            <div class="fw-bold fs-6">{{ employee.full_name }}</div>
+          </div>
+          <div class="mb-3">
+            <label class="text-muted extra-small d-block">EMPLOYEE ID</label>
+            <div><code>{{ employee.employee_id }}</code></div>
+          </div>
+          <div class="mb-3">
+            <label class="text-muted extra-small d-block">PHONE NUMBER</label>
+            <div class="fw-bold">{{ employee.phone_number|default:"Not Provided" }}</div>
+          </div>
+          <hr>
+          <div class="extra-small text-muted">
+            Created: {{ employee.created_at|date:"Y-m-d H:i" }}<br>
+            Updated: {{ employee.updated_at|date:"Y-m-d H:i" }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

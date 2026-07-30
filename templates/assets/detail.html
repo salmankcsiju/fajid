@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% block title %}Asset Detail: {{ asset.asset_name }} ({{ asset.asset_code }}){% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Asset Header Card -->
+  <div class="card card-custom mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div class="d-flex align-items-center">
+          {% if asset.asset_image %}
+          <img src="{{ asset.asset_image.url }}" class="rounded border me-3" width="90" height="90" style="object-fit: cover;" alt="Asset Image">
+          {% else %}
+          <div class="bg-light text-primary rounded me-3 p-3 text-center border" style="width: 90px; height: 90px;">
+            <i class="bi {{ asset.category.icon|default:'bi-box-seam' }} fs-1"></i>
+          </div>
+          {% endif %}
+
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <h3 class="fw-bold mb-0">{{ asset.asset_name }}</h3>
+              <span class="badge badge-status-{{ asset.current_status|slugify }} fs-6">{{ asset.current_status }}</span>
+            </div>
+            <div class="text-muted mb-2">
+              Asset Code: <code>{{ asset.asset_code }}</code> • Category: <strong>{{ asset.category.name }}</strong> • Brand: <strong>{{ asset.brand_name|default:"N/A" }}</strong> • Model: <strong>{{ asset.model_name|default:"N/A" }}</strong>
+            </div>
+            <div>
+              <span class="badge bg-secondary">Condition: {{ asset.condition }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          {% if asset.current_status == 'Available' %}
+          <a href="{% url 'assets:assign' asset.pk %}" class="btn btn-success"><i class="bi bi-person-check me-1"></i> Assign Asset</a>
+          {% elif asset.current_status == 'Assigned' %}
+          <a href="{% url 'assets:return' asset.pk %}" class="btn btn-warning"><i class="bi bi-arrow-return-left me-1"></i> Return Asset</a>
+          <a href="{% url 'assets:transfer' asset.pk %}" class="btn btn-info"><i class="bi bi-arrow-left-right me-1"></i> Transfer Asset</a>
+          {% endif %}
+
+          <a href="{% url 'assets:edit' asset.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil me-1"></i> Edit Asset</a>
+          <button type="button" class="btn btn-outline-dark" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print Tag</button>
+          <a href="{% url 'assets:delete' asset.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i> Delete</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Specifications & General Info -->
+    <div class="col-md-8">
+      <div class="card card-custom mb-4">
+        <div class="card-header"><i class="bi bi-card-checklist me-2 text-primary"></i> Asset Information & Hardware Specs</div>
+        <div class="card-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="text-muted extra-small d-block">SERIAL NUMBER</label>
+              <div class="fw-bold"><code>{{ asset.serial_number|default:"N/A" }}</code></div>
+            </div>
+            <div class="col-md-4">
+              <label class="text-muted extra-small d-block">BARCODE</label>
+              <div class="fw-bold"><code>{{ asset.barcode|default:"N/A" }}</code></div>
+            </div>
+            <div class="col-md-4">
+              <label class="text-muted extra-small d-block">LOCATION</label>
+              <div class="fw-bold">{{ asset.location|default:"Main Office" }}</div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="text-muted extra-small d-block">PURCHASE DATE</label>
+              <div>{{ asset.purchase_date|default:"N/A" }}</div>
+            </div>
+            <div class="col-md-4">
+              <label class="text-muted extra-small d-block">PURCHASE PRICE</label>
+              <div>{% if asset.purchase_price %}${{ asset.purchase_price }}{% else %}N/A{% endif %}</div>
+            </div>
+            <div class="col-md-4">
+              <label class="text-muted extra-small d-block">WARRANTY EXPIRY</label>
+              <div>{{ asset.warranty_expiry_date|default:"N/A" }}</div>
+            </div>
+          </div>
+
+          <hr>
+          <div class="mb-3">
+            <label class="text-muted extra-small d-block">DESCRIPTION</label>
+            <div>{{ asset.description|default:"No description provided."|linebreaksbr }}</div>
+          </div>
+          <div>
+            <label class="text-muted extra-small d-block">INTERNAL NOTES</label>
+            <div>{{ asset.notes|default:"No internal notes."|linebreaksbr }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assignment Log -->
+      <div class="card card-custom">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <span><i class="bi bi-clock-history me-2 text-primary"></i> Assignment & Transfer Log</span>
+        </div>
+        <div class="card-body p-0">
+          {% if assignments %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Employee</th>
+                  <th>Assigned Date</th>
+                  <th>Returned Date</th>
+                  <th>Status</th>
+                  <th>Assigned By</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for assign in assignments %}
+                <tr>
+                  <td>
+                    <a href="{% url 'employees:detail' assign.employee.pk %}" class="fw-bold text-decoration-none">
+                      {{ assign.employee.full_name }} ({{ assign.employee.employee_id }})
+                    </a>
+                  </td>
+                  <td>{{ assign.assigned_date|date:"Y-m-d H:i" }}</td>
+                  <td>{{ assign.returned_date|date:"Y-m-d H:i"|default:"-" }}</td>
+                  <td><span class="badge bg-secondary">{{ assign.assignment_status }}</span></td>
+                  <td>{{ assign.assigned_by.username|default:"Admin" }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="p-4 text-center text-muted small">No assignment history found.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Code & Assigned Holder Card -->
+    <div class="col-md-4">
+      <!-- Currently Assigned Employee Card -->
+      <div class="card card-custom mb-4">
+        <div class="card-header"><i class="bi bi-person-check me-2 text-success"></i> Current Assigned Holder</div>
+        <div class="card-body text-center p-4">
+          {% if current_assignment %}
+          <img src="{{ current_assignment.employee.get_profile_photo_url }}" class="rounded-circle border mb-2" width="70" height="70" alt="Avatar">
+          <h5 class="fw-bold mb-1">
+            <a href="{% url 'employees:detail' current_assignment.employee.pk %}" class="text-decoration-none text-dark">
+              {{ current_assignment.employee.full_name }}
+            </a>
+          </h5>
+          <p class="text-muted small mb-2"><code>{{ current_assignment.employee.employee_id }}</code> • {{ current_assignment.employee.department }}</p>
+          <div class="small bg-light p-2 rounded text-start mb-3">
+            <div><i class="bi bi-calendar3 me-1 text-primary"></i> Assigned: {{ current_assignment.assigned_date|date:"Y-m-d" }}</div>
+            {% if current_assignment.expected_return_date %}
+            <div><i class="bi bi-clock me-1 text-warning"></i> Expected Return: {{ current_assignment.expected_return_date }}</div>
+            {% endif %}
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'assets:return' asset.pk %}" class="btn btn-warning btn-sm w-100"><i class="bi bi-arrow-return-left me-1"></i> Return</a>
+            <a href="{% url 'assets:transfer' asset.pk %}" class="btn btn-info btn-sm w-100"><i class="bi bi-arrow-left-right me-1"></i> Transfer</a>
+          </div>
+          {% else %}
+          <i class="bi bi-box-seam fs-1 text-secondary d-block mb-2"></i>
+          <p class="text-muted small mb-3">Asset is currently <strong>Available</strong> in inventory.</p>
+          <a href="{% url 'assets:assign' asset.pk %}" class="btn btn-success btn-sm w-100"><i class="bi bi-person-check me-1"></i> Assign to Employee</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- QR Code Card -->
+      <div class="card card-custom">
+        <div class="card-header"><i class="bi bi-qr-code me-2 text-dark"></i> Asset QR Code Identification</div>
+        <div class="card-body text-center p-4">
+          {% if asset.qr_code %}
+          <img src="{{ asset.qr_code.url }}" class="img-fluid border rounded p-2 mb-3" width="180" alt="QR Code">
+          <div>
+            <a href="{{ asset.qr_code.url }}" download="QR_{{ asset.asset_code }}.png" class="btn btn-outline-primary btn-sm me-1"><i class="bi bi-download"></i> Download QR</a>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Print Tag</button>
+          </div>
+          {% else %}
+          <p class="text-muted small">QR code not generated yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

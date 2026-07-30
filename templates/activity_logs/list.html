@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}System Activity Logs{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h3 class="fw-bold text-dark mb-1"><i class="bi bi-journal-text text-primary me-2"></i> System Activity Audit Trail</h3>
+      <p class="text-muted small mb-0">Immutable records of login events, asset modifications, assignments, and structural changes.</p>
+    </div>
+  </div>
+
+  <!-- Search & Filters Bar -->
+  <div class="card card-custom mb-4">
+    <div class="card-body">
+      <form method="get" class="row g-2">
+        <div class="col-md-3">
+          <input type="text" name="q" class="form-control" placeholder="Search description, user, IP..." value="{{ query }}">
+        </div>
+
+        <div class="col-md-2">
+          <select name="action_type" class="form-select">
+            <option value="">All Action Types</option>
+            {% for act_val, act_label in action_choices %}
+            <option value="{{ act_val }}" {% if action_type == act_val %}selected{% endif %}>{{ act_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <input type="text" name="object_type" class="form-control" placeholder="Object (e.g. Asset)" value="{{ object_type }}">
+        </div>
+
+        <div class="col-md-2">
+          <input type="date" name="date_from" class="form-control" value="{{ date_from }}" title="From Date">
+        </div>
+
+        <div class="col-md-2">
+          <input type="date" name="date_to" class="form-control" value="{{ date_to }}" title="To Date">
+        </div>
+
+        <div class="col-md-1">
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> Filter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Activity Log Table -->
+  <div class="card card-custom">
+    <div class="card-body p-0">
+      {% if page_obj %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Timestamp</th>
+              <th>Administrator</th>
+              <th>Action</th>
+              <th>Object Type</th>
+              <th>Object Target</th>
+              <th>Description</th>
+              <th>IP Address</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in page_obj %}
+            <tr>
+              <td><code>{{ log.created_at|date:"Y-m-d H:i:s" }}</code></td>
+              <td><span class="fw-bold text-dark">{{ log.user.username|default:"System" }}</span></td>
+              <td>
+                <span class="badge {% if log.action_type == 'LOGIN' %}bg-info{% elif log.action_type == 'CREATE' %}bg-success{% elif log.action_type == 'DELETE' %}bg-danger{% elif log.action_type == 'ASSIGN' %}bg-primary{% else %}bg-secondary{% endif %}">
+                  {{ log.get_action_type_display }}
+                </span>
+              </td>
+              <td>{{ log.object_type }}</td>
+              <td><code>{{ log.object_representation|default:"-" }}</code></td>
+              <td style="max-width: 320px;" class="text-truncate" title="{{ log.description }}">{{ log.description }}</td>
+              <td><small class="text-muted">{{ log.ip_address|default:"127.0.0.1" }}</small></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% include 'partials/_pagination.html' %}
+
+      {% else %}
+      <div class="p-4 text-center text-muted">No activity logs match the selected filter criteria.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

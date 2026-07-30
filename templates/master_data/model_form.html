@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card card-custom">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <span class="fs-5 fw-bold"><i class="bi bi-cpu me-2 text-primary"></i> {{ title }}</span>
+          <a href="{% url 'assets:models_list' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+        </div>
+        <div class="card-body p-4">
+          <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label for="{{ form.category.id_for_label }}" class="form-label font-weight-bold">Category <span class="text-danger">*</span></label>
+              {{ form.category }}
+              {% if form.category.errors %}<div class="text-danger small">{{ form.category.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.brand.id_for_label }}" class="form-label font-weight-bold">Brand <span class="text-danger">*</span></label>
+              {{ form.brand }}
+              {% if form.brand.errors %}<div class="text-danger small">{{ form.brand.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.model_name.id_for_label }}" class="form-label font-weight-bold">Model Name <span class="text-danger">*</span></label>
+              {{ form.model_name }}
+              {% if form.model_name.errors %}<div class="text-danger small">{{ form.model_name.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.model_number.id_for_label }}" class="form-label font-weight-bold">Model Number / Part No.</label>
+              {{ form.model_number }}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.default_warranty_period.id_for_label }}" class="form-label font-weight-bold">Default Warranty (Months)</label>
+              {{ form.default_warranty_period }}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.description.id_for_label }}" class="form-label font-weight-bold">Description</label>
+              {{ form.description }}
+            </div>
+
+            <div class="form-check mb-4">
+              {{ form.is_active }}
+              <label class="form-check-label font-weight-bold" for="{{ form.is_active.id_for_label }}">Active Status</label>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{% url 'assets:models_list' %}" class="btn btn-light">Cancel</a>
+              <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Save Model</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

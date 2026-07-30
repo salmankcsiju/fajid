@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between border-bottom">
+          <span class="fs-5 fw-bold text-primary"><i class="bi bi-person-plus-fill me-2"></i> {{ title }}</span>
+          <a href="{% url 'employees:list' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+        </div>
+        <div class="card-body p-4 bg-white">
+          <form method="post" enctype="multipart/form-data" novalidate id="employee-form">
+            {% csrf_token %}
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="{{ form.employee_id.id_for_label }}" class="form-label font-weight-bold">Employee Number / ID</label>
+                {{ form.employee_id }}
+                {% if form.employee_id.errors %}<div class="text-danger small mt-1">{{ form.employee_id.errors.0 }}</div>{% endif %}
+                <div class="form-text extra-small">Leave blank to auto-generate (e.g. EMP-001)</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="{{ form.full_name.id_for_label }}" class="form-label font-weight-bold">Full Name <span class="text-danger">*</span></label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <label for="{{ form.designation.id_for_label }}" class="form-label font-weight-bold mb-0">Designation</label>
+                  <a href="{% url 'employees:designation_add' %}" target="_blank" class="extra-small text-decoration-none">+ Add Designation</a>
+                </div>
+                {{ form.designation }}
+                {% if form.designation.errors %}<div class="text-danger small mt-1">{{ form.designation.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="col-md-6">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <label for="{{ form.site.id_for_label }}" class="form-label font-weight-bold mb-0">Workplace Site</label>
+                  <a href="{% url 'employees:site_add' %}" target="_blank" class="extra-small text-decoration-none">+ Add Site</a>
+                </div>
+                {{ form.site }}
+                {% if form.site.errors %}<div class="text-danger small mt-1">{{ form.site.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label for="{{ form.phone_number.id_for_label }}" class="form-label font-weight-bold">Phone Number</label>
+                {{ form.phone_number }}
+                {% if form.phone_number.errors %}<div class="text-danger small mt-1">{{ form.phone_number.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="col-md-6">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <label for="profile-photo-input" class="form-label font-weight-bold mb-0">Profile Photo</label>
+                  <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" id="open-camera-btn" data-bs-toggle="modal" data-bs-target="#cameraModal">
+                    <i class="bi bi-camera-fill me-1"></i> Take Photo
+                  </button>
+                </div>
+                {{ form.profile_photo }}
+                {% if form.profile_photo.errors %}<div class="text-danger small mt-1">{{ form.profile_photo.errors.0 }}</div>{% endif %}
+
+                <!-- Captured Photo Preview Container -->
+                <div id="captured-photo-preview" class="mt-2" style="display: none;">
+                  <div class="d-flex align-items-center gap-2">
+                    <img id="preview-img-tag" src="" class="rounded border" width="60" height="60" style="object-fit: cover;" alt="Preview">
+                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Photo Captured</span>
+                    <button type="button" class="btn btn-link text-danger btn-sm p-0 text-decoration-none ms-auto" id="remove-captured-photo-btn">Remove</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 pt-2">
+              <a href="{% url 'employees:list' %}" class="btn btn-light">Cancel</a>
+              <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-circle me-1"></i> Save Employee</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Camera Modal -->
+<div class="modal fade" id="cameraModal" tabindex="-1" aria-labelledby="cameraModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title" id="cameraModalLabel"><i class="bi bi-camera-fill me-2"></i> Take Profile Photo</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" id="close-modal-x"></button>
+      </div>
+      <div class="modal-body text-center p-3 bg-light">
+        <div id="camera-error-msg" class="alert alert-danger" style="display: none;">
+          <i class="bi bi-exclamation-triangle me-1"></i> Unable to access camera. Please allow camera permissions.
+        </div>
+
+        <!-- Video Live Stream Container -->
+        <div id="video-container" class="position-relative overflow-hidden rounded border bg-black mb-3" style="max-height: 320px;">
+          <video id="camera-feed" autoplay playsinline style="width: 100%; height: 320px; object-fit: cover;"></video>
+          <canvas id="photo-canvas" style="display: none; width: 100%; height: 320px; object-fit: cover;"></canvas>
+        </div>
+      </div>
+      <div class="modal-footer bg-white d-flex justify-content-between">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="close-camera-btn">Cancel</button>
+
+        <div id="camera-actions-start">
+          <button type="button" class="btn btn-primary px-4" id="snap-photo-btn">
+            <i class="bi bi-circle-fill me-1"></i> Capture Photo
+          </button>
+        </div>
+
+        <div id="camera-actions-retake" style="display: none;" class="gap-2">
+          <button type="button" class="btn btn-outline-secondary" id="retake-photo-btn">
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Retake
+          </button>
+          <button type="button" class="btn btn-success px-4" id="use-captured-photo-btn">
+            <i class="bi bi-check-lg me-1"></i> Use Photo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const cameraModalEl = document.getElementById('cameraModal');
+  const openCameraBtn = document.getElementById('open-camera-btn');
+  const cameraFeed = document.getElementById('camera-feed');
+  const photoCanvas = document.getElementById('photo-canvas');
+  const snapPhotoBtn = document.getElementById('snap-photo-btn');
+  const retakePhotoBtn = document.getElementById('retake-photo-btn');
+  const useCapturedPhotoBtn = document.getElementById('use-captured-photo-btn');
+  const cameraErrorMsg = document.getElementById('camera-error-msg');
+  const cameraActionsStart = document.getElementById('camera-actions-start');
+  const cameraActionsRetake = document.getElementById('camera-actions-retake');
+  const profilePhotoInput = document.getElementById('profile-photo-input');
+  const capturedPhotoPreview = document.getElementById('captured-photo-preview');
+  const previewImgTag = document.getElementById('preview-img-tag');
+  const removeCapturedPhotoBtn = document.getElementById('remove-captured-photo-btn');
+
+  let mediaStream = null;
+  let capturedBlob = null;
+
+  if (cameraModalEl) {
+    // 1. Start Camera Stream when Modal opens
+    cameraModalEl.addEventListener('shown.bs.modal', function () {
+      resetCameraUI();
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
+        .then(function (stream) {
+          mediaStream = stream;
+          cameraFeed.srcObject = stream;
+          cameraErrorMsg.style.display = 'none';
+        })
+        .catch(function (err) {
+          console.error("Camera access error:", err);
+          cameraErrorMsg.style.display = 'block';
+        });
+    });
+
+    // 2. Stop Camera Stream when Modal closes
+    cameraModalEl.addEventListener('hidden.bs.modal', function () {
+      stopCameraStream();
+    });
+  }
+
+  function stopCameraStream() {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach(track => track.stop());
+      mediaStream = null;
+    }
+  }
+
+  function resetCameraUI() {
+    cameraFeed.style.display = 'block';
+    photoCanvas.style.display = 'none';
+    cameraActionsStart.style.display = 'block';
+    cameraActionsRetake.style.display = 'none';
+  }
+
+  // 3. Snap Photo Snapshot
+  if (snapPhotoBtn) {
+    snapPhotoBtn.addEventListener('click', function () {
+      const context = photoCanvas.getContext('2d');
+      photoCanvas.width = cameraFeed.videoWidth || 640;
+      photoCanvas.height = cameraFeed.videoHeight || 480;
+      context.drawImage(cameraFeed, 0, 0, photoCanvas.width, photoCanvas.height);
+
+      photoCanvas.toBlob(function (blob) {
+        capturedBlob = blob;
+      }, 'image/jpeg', 0.92);
+
+      cameraFeed.style.display = 'none';
+      photoCanvas.style.display = 'block';
+      cameraActionsStart.style.display = 'none';
+      cameraActionsRetake.style.display = 'flex';
+    });
+  }
+
+  // 4. Retake Photo
+  if (retakePhotoBtn) {
+    retakePhotoBtn.addEventListener('click', function () {
+      resetCameraUI();
+    });
+  }
+
+  // 5. Use Captured Photo
+  if (useCapturedPhotoBtn) {
+    useCapturedPhotoBtn.addEventListener('click', function () {
+      if (capturedBlob && profilePhotoInput) {
+        const file = new File([capturedBlob], `captured_photo_${Date.now()}.jpg`, { type: 'image/jpeg' });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        profilePhotoInput.files = dataTransfer.files;
+
+        // Update preview thumbnail on form
+        previewImgTag.src = photoCanvas.toDataURL('image/jpeg');
+        capturedPhotoPreview.style.display = 'block';
+
+        // Close Modal
+        const bsModal = bootstrap.Modal.getInstance(cameraModalEl);
+        if (bsModal) {
+          bsModal.hide();
+        }
+      }
+    });
+  }
+
+  // 6. Remove Captured Photo
+  if (removeCapturedPhotoBtn) {
+    removeCapturedPhotoBtn.addEventListener('click', function () {
+      profilePhotoInput.value = '';
+      capturedPhotoPreview.style.display = 'none';
+      previewImgTag.src = '';
+      capturedBlob = null;
+    });
+  }
+});
+</script>
+{% endblock %}

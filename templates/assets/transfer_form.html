@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Transfer Asset: {{ asset.asset_code }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card card-custom border-info">
+        <div class="card-header bg-info text-white">
+          <span class="fs-5 font-weight-bold"><i class="bi bi-arrow-left-right me-2"></i> Transfer Asset Between Employees</span>
+        </div>
+        <div class="card-body p-4">
+          <div class="alert alert-light border mb-4">
+            <h5 class="fw-bold mb-1">{{ asset.asset_name }} ({{ asset.asset_code }})</h5>
+            <p class="text-muted small mb-0">Current Holder: <strong>{{ assignment.employee.full_name }}</strong> ({{ assignment.employee.department }})</p>
+          </div>
+
+          <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label for="{{ form.target_employee.id_for_label }}" class="form-label font-weight-bold">Target New Employee <span class="text-danger">*</span></label>
+              {{ form.target_employee }}
+              {% if form.target_employee.errors %}<div class="text-danger small">{{ form.target_employee.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.condition_at_transfer.id_for_label }}" class="form-label font-weight-bold">Condition At Transfer</label>
+              {{ form.condition_at_transfer }}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.expected_return_date.id_for_label }}" class="form-label font-weight-bold">New Expected Return Date</label>
+              {{ form.expected_return_date }}
+            </div>
+
+            <div class="mb-4">
+              <label for="{{ form.transfer_notes.id_for_label }}" class="form-label font-weight-bold">Transfer Remarks</label>
+              {{ form.transfer_notes }}
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{% url 'assets:detail' asset.pk %}" class="btn btn-light">Cancel</a>
+              <button type="submit" class="btn btn-info text-white px-4"><i class="bi bi-check-circle me-1"></i> Confirm Transfer</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

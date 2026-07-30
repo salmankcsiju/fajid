@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Assets Directory{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div class="page-header mb-0">
+      <h3 class="page-title"><i class="bi bi-box-seam-fill text-primary me-2"></i> Asset & Item Inventory</h3>
+      <p class="page-subtitle">Track company assets, stock statuses, warranty expirations, and active assignments.</p>
+    </div>
+    <a href="{% url 'assets:add' %}" class="btn btn-success btn-sm"><i class="bi bi-plus-circle me-1"></i> Add New Asset</a>
+  </div>
+
+  <!-- Search & Filters Bar -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body bg-white p-3 rounded">
+      <form method="get" class="row g-2">
+        <div class="col-md-4">
+          <div class="input-group">
+            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" class="form-control border-start-0 bg-light" placeholder="Search code, name, brand, model, SN..." value="{{ query }}">
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <select name="category" class="form-select bg-light">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+            <option value="{{ c.id }}" {% if category_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <select name="status" class="form-select bg-light">
+            <option value="">All Statuses</option>
+            {% for s_val, s_name in status_choices %}
+            <option value="{{ s_val }}" {% if status == s_val %}selected{% endif %}>{{ s_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> Filter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Assets Table -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      {% if page_obj %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="bg-light text-secondary">
+            <tr>
+              <th style="width: 50px;" class="ps-4">Icon</th>
+              <th>Asset Code</th>
+              <th>Asset Name</th>
+              <th>Category</th>
+              <th>Brand / Model</th>
+              <th>Serial No.</th>
+              <th>Status</th>
+              <th>Assigned To</th>
+              <th class="text-end pe-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for asset in page_obj %}
+            <tr>
+              <td class="ps-4">
+                {% if asset.asset_image %}
+                <img src="{{ asset.asset_image.url }}" class="rounded border" width="36" height="36" style="object-fit: cover;" alt="Image">
+                {% else %}
+                <div class="bg-light text-primary rounded p-2 text-center" style="width: 36px; height: 36px;">
+                  <i class="bi {{ asset.category.icon|default:'bi-box-seam' }} fs-5"></i>
+                </div>
+                {% endif %}
+              </td>
+              <td><a href="{% url 'assets:detail' asset.pk %}" class="fw-bold text-decoration-none">{{ asset.asset_code }}</a></td>
+              <td>
+                <a href="{% url 'assets:detail' asset.pk %}" class="text-dark text-decoration-none font-weight-bold">{{ asset.asset_name }}</a>
+              </td>
+              <td>{{ asset.category.name }}</td>
+              <td>{{ asset.brand_name|default:"-" }} {{ asset.model_name|default:"" }}</td>
+              <td><code>{{ asset.serial_number|default:"N/A" }}</code></td>
+              <td>
+                <span class="badge badge-status-{{ asset.current_status|slugify }}">{{ asset.current_status }}</span>
+              </td>
+              <td>
+                {% with assigned_emp=asset.get_assigned_employee %}
+                {% if assigned_emp %}
+                <a href="{% url 'employees:detail' assigned_emp.pk %}" class="text-decoration-none font-weight-bold"><i class="bi bi-person me-1"></i> {{ assigned_emp.full_name }}</a>
+                {% else %}
+                <span class="text-muted small">-</span>
+                {% endif %}
+                {% endwith %}
+              </td>
+              <td class="text-end pe-4">
+                <div class="btn-group btn-group-sm">
+                  <a href="{% url 'assets:detail' asset.pk %}" class="btn btn-outline-primary" title="View Detail"><i class="bi bi-eye"></i></a>
+                  {% if asset.current_status == 'Available' %}
+                  <a href="{% url 'assets:assign' asset.pk %}" class="btn btn-outline-success" title="Assign Asset"><i class="bi bi-person-check"></i></a>
+                  {% elif asset.current_status == 'Assigned' %}
+                  <a href="{% url 'assets:return' asset.pk %}" class="btn btn-outline-warning" title="Return Asset"><i class="bi bi-arrow-return-left"></i></a>
+                  {% endif %}
+                  <a href="{% url 'assets:edit' asset.pk %}" class="btn btn-outline-secondary" title="Edit Asset"><i class="bi bi-pencil"></i></a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% include 'partials/_pagination.html' %}
+
+      {% else %}
+      <div class="p-5 text-center text-muted">
+        <i class="bi bi-box-seam fs-1 d-block mb-3 text-secondary"></i>
+        <h5>No Assets Found</h5>
+        <p class="small">No asset matches the applied query filters.</p>
+        <a href="{% url 'assets:add' %}" class="btn btn-success btn-sm"><i class="bi bi-plus-circle me-1"></i> Add Asset</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

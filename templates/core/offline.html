@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1e3a8a">
+  <title>Offline - {{ FAJID_APP_NAME }}</title>
+  
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center min-vh-100 p-3">
+
+  <div class="text-center" style="max-width: 480px;">
+    <div class="mb-4">
+      <div class="bg-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center p-4 shadow" style="width: 100px; height: 100px;">
+        <i class="bi bi-wifi-off fs-1"></i>
+      </div>
+    </div>
+
+    <h2 class="fw-bold text-dark mb-2">You Are Currently Offline</h2>
+    <p class="text-muted mb-4">
+      The page you are attempting to access requires an active connection to the Fajid server. Please verify your Wi-Fi or mobile network connectivity and try again.
+    </p>
+
+    <div class="d-grid gap-2">
+      <button type="button" class="btn btn-primary btn-lg" onclick="window.location.reload()">
+        <i class="bi bi-arrow-clockwise me-1"></i> Retry Connection
+      </button>
+      <a href="{% url 'dashboard:index' %}" class="btn btn-outline-secondary">Go to Dashboard Shell</a>
+    </div>
+  </div>
+
+</body>
+</html>
