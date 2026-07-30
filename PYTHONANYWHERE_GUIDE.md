@@ -12,7 +12,7 @@ Run the following commands in your local project directory:
 git add .
 git commit -m "Initial commit - Ready for PythonAnywhere deployment"
 git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+git remote add origin https://github.com/salmankcsiju/fajid.git
 git push -u origin main
 ```
 
@@ -25,7 +25,7 @@ git push -u origin main
 
 ### 1. Clone your repository:
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git fajid
+git clone https://github.com/salmankcsiju/fajid.git fajid
 cd fajid
 ```
 
